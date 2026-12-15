@@ -6,8 +6,8 @@ obj/
 .vs/
 
 # Test & generated outputs
-out_test/
-generated/
+/out_test/
+/generated/
 *.vvp
 *.vcd
 
