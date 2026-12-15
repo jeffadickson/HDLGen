@@ -1,0 +1,26 @@
+// SPIRAL Multiplierless Transposed Direct Form FIR Filter Cameo config
+record FirSpec {
+    coefficients: List<integer>
+    accumulatorWidth: integer
+}
+record GenConfig {
+    kind: string
+    moduleName: string
+    dataWidth: integer
+    signed: boolean
+    targets: List<string>
+    generateTestbench: boolean
+    fir: FirSpec
+}
+return GenConfig {
+    kind = "fir",
+    moduleName = "spiral_fir_demo",
+    dataWidth = 16,
+    signed = true,
+    targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"],
+    generateTestbench = true,
+    fir = FirSpec {
+        coefficients = [-3, 7, 15, 23, 15, 7, -3],
+        accumulatorWidth = 32
+    }
+}

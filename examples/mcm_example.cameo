@@ -1,0 +1,26 @@
+// SPIRAL Multiplierless Constant Multiplication (MCM) Cameo config
+record McmSpec {
+    constants: List<integer>
+    registered: boolean
+}
+record GenConfig {
+    kind: string
+    moduleName: string
+    dataWidth: integer
+    signed: boolean
+    targets: List<string>
+    generateTestbench: boolean
+    mcm: McmSpec
+}
+return GenConfig {
+    kind = "mcm",
+    moduleName = "spiral_mcm_demo",
+    dataWidth = 16,
+    signed = true,
+    targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"],
+    generateTestbench = true,
+    mcm = McmSpec {
+        constants = [5, 7, 13, 29, -45, 105],
+        registered = true
+    }
+}

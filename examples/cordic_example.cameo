@@ -1,0 +1,13 @@
+record Spec {
+    iterations: integer
+}
+record Cfg {
+    kind: string
+    moduleName: string
+    dataWidth: integer
+    signed: boolean
+    targets: List<string>
+    generateTestbench: boolean
+    cordic: Spec
+}
+return Cfg { kind = "cordic", moduleName = "spiral_cordic_demo", dataWidth = 16, signed = true, targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"], generateTestbench = true, cordic = Spec { iterations = 8 } }

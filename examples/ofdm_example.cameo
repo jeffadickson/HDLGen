@@ -1,0 +1,30 @@
+// SPIRAL Optical OFDM Transmitter (IFFT + Cyclic Prefix) Cameo config
+record OfdmSpec {
+    size: integer
+    cpLength: integer
+    twiddleBits: integer
+    scaled: boolean
+}
+record GenConfig {
+    kind: string
+    moduleName: string
+    dataWidth: integer
+    signed: boolean
+    targets: List<string>
+    generateTestbench: boolean
+    ofdm: OfdmSpec
+}
+return GenConfig {
+    kind = "ofdm",
+    moduleName = "spiral_ofdm8_demo",
+    dataWidth = 16,
+    signed = true,
+    targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"],
+    generateTestbench = true,
+    ofdm = OfdmSpec {
+        size = 8,
+        cpLength = 2,
+        twiddleBits = 12,
+        scaled = true
+    }
+}

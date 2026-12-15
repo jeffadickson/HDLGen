@@ -1,0 +1,13 @@
+record Spec {
+    size: integer
+}
+record Cfg {
+    kind: string
+    moduleName: string
+    dataWidth: integer
+    signed: boolean
+    targets: List<string>
+    generateTestbench: boolean
+    median: Spec
+}
+return Cfg { kind = "median", moduleName = "spiral_median8_demo", dataWidth = 16, signed = true, targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"], generateTestbench = true, median = Spec { size = 8 } }

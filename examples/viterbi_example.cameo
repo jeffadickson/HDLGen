@@ -1,0 +1,15 @@
+record Spec {
+    constraintLength: integer
+    g0: integer
+    g1: integer
+}
+record Cfg {
+    kind: string
+    moduleName: string
+    dataWidth: integer
+    signed: boolean
+    targets: List<string>
+    generateTestbench: boolean
+    viterbi: Spec
+}
+return Cfg { kind = "viterbi", moduleName = "spiral_viterbi_demo", dataWidth = 8, signed = false, targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"], generateTestbench = true, viterbi = Spec { constraintLength = 3, g0 = 7, g1 = 5 } }

@@ -1,0 +1,30 @@
+// SPIRAL Multiplierless Transposed Direct Form II IIR Filter Cameo config
+record IirSpec {
+    b: List<integer>
+    a: List<integer>
+    fractionalBits: integer
+    accumulatorWidth: integer
+}
+record GenConfig {
+    kind: string
+    moduleName: string
+    dataWidth: integer
+    signed: boolean
+    targets: List<string>
+    generateTestbench: boolean
+    iir: IirSpec
+}
+return GenConfig {
+    kind = "iir",
+    moduleName = "spiral_iir_demo",
+    dataWidth = 16,
+    signed = true,
+    targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"],
+    generateTestbench = true,
+    iir = IirSpec {
+        b = [4, 8, 4],
+        a = [1, -6, 3],
+        fractionalBits = 4,
+        accumulatorWidth = 32
+    }
+}

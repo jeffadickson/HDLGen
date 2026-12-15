@@ -1,0 +1,28 @@
+// SPIRAL Bitonic Sorting Network Cameo config
+record SortSpec {
+    size: integer
+    ascending: boolean
+    pipelined: boolean
+}
+record GenConfig {
+    kind: string
+    moduleName: string
+    dataWidth: integer
+    signed: boolean
+    targets: List<string>
+    generateTestbench: boolean
+    sort: SortSpec
+}
+return GenConfig {
+    kind = "sort",
+    moduleName = "spiral_sort8_demo",
+    dataWidth = 16,
+    signed = true,
+    targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"],
+    generateTestbench = true,
+    sort = SortSpec {
+        size = 8,
+        ascending = true,
+        pipelined = true
+    }
+}

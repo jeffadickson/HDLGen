@@ -1,0 +1,13 @@
+record Spec {
+    constants: List<integer>
+}
+record Cfg {
+    kind: string
+    moduleName: string
+    dataWidth: integer
+    signed: boolean
+    targets: List<string>
+    generateTestbench: boolean
+    mmcm: Spec
+}
+return Cfg { kind = "mmcm", moduleName = "spiral_mmcm_demo", dataWidth = 16, signed = true, targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"], generateTestbench = true, mmcm = Spec { constants = [5, 13, 29, -45] } }

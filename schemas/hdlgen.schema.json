@@ -1,0 +1,297 @@
+{
+  "title": "HDLGen SPIRAL Hardware Generator Configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "moduleName"],
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": ["mcm", "fir", "iir", "sort", "fft", "ldpc", "ofdm", "mmcm", "perm", "wht", "ntt", "cordic", "cic", "crc", "rs", "viterbi", "compressor", "median"]
+    },
+    "moduleName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "dataWidth": {
+      "type": "integer",
+      "minimum": 4,
+      "maximum": 32,
+      "default": 16
+    },
+    "signed": {
+      "type": "boolean",
+      "default": true
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["verilog", "csharp", "amaranth", "spinalhdl", "sharphdl"]
+      },
+      "minItems": 1,
+      "default": ["verilog", "csharp"]
+    },
+    "generateTestbench": {
+      "type": "boolean",
+      "default": true
+    },
+    "mcm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["constants"],
+      "properties": {
+        "constants": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": -65535, "maximum": 65535 },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "registered": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "fir": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["coefficients"],
+      "properties": {
+        "coefficients": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": -32768, "maximum": 32767 },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "accumulatorWidth": {
+          "type": "integer",
+          "minimum": 8,
+          "maximum": 64,
+          "default": 32
+        }
+      }
+    },
+    "iir": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["b", "a"],
+      "properties": {
+        "b": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": -32768, "maximum": 32767 },
+          "minItems": 1,
+          "maxItems": 32
+        },
+        "a": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": -32768, "maximum": 32767 },
+          "minItems": 1,
+          "maxItems": 32
+        },
+        "fractionalBits": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16,
+          "default": 0
+        },
+        "accumulatorWidth": {
+          "type": "integer",
+          "minimum": 8,
+          "maximum": 64,
+          "default": 32
+        }
+      }
+    },
+    "sort": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["size"],
+      "properties": {
+        "size": {
+          "type": "integer",
+          "enum": [2, 4, 8, 16, 32, 64]
+        },
+        "ascending": {
+          "type": "boolean",
+          "default": true
+        },
+        "pipelined": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "fft": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["size"],
+      "properties": {
+        "size": {
+          "type": "integer",
+          "enum": [2, 4, 8, 16, 32, 64, 128, 256]
+        },
+        "inverse": {
+          "type": "boolean",
+          "default": false
+        },
+        "twiddleBits": {
+          "type": "integer",
+          "minimum": 8,
+          "maximum": 24,
+          "default": 12
+        },
+        "scaled": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "ldpc": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["circulantSize", "shifts"],
+      "properties": {
+        "circulantSize": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 32
+        },
+        "shifts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "integer", "minimum": -1, "maximum": 31 }
+          }
+        }
+      }
+    },
+    "ofdm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["size", "cpLength"],
+      "properties": {
+        "size": {
+          "type": "integer",
+          "enum": [4, 8, 16, 32, 64, 128, 256]
+        },
+        "cpLength": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "twiddleBits": {
+          "type": "integer",
+          "minimum": 8,
+          "maximum": 24,
+          "default": 12
+        },
+        "scaled": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "mmcm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["constants"],
+      "properties": {
+        "constants": { "type": "array", "items": { "type": "integer", "minimum": -65535, "maximum": 65535 }, "minItems": 2, "maxItems": 32 }
+      }
+    },
+    "perm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "size"],
+      "properties": {
+        "mode": { "type": "string", "enum": ["bitrev", "stride"] },
+        "size": { "type": "integer", "minimum": 2, "maximum": 64 },
+        "rows": { "type": "integer", "minimum": 1, "maximum": 32, "default": 2 }
+      }
+    },
+    "wht": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["size"],
+      "properties": {
+        "size": { "type": "integer", "enum": [2, 4, 8, 16, 32] }
+      }
+    },
+    "ntt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["size", "modulus", "root"],
+      "properties": {
+        "size": { "type": "integer", "enum": [2, 4, 8, 16, 32] },
+        "modulus": { "type": "integer", "minimum": 3, "maximum": 65537 },
+        "root": { "type": "integer", "minimum": 2, "maximum": 65536 }
+      }
+    },
+    "cordic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["iterations"],
+      "properties": {
+        "iterations": { "type": "integer", "minimum": 4, "maximum": 20 }
+      }
+    },
+    "cic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stages", "decimation"],
+      "properties": {
+        "stages": { "type": "integer", "minimum": 1, "maximum": 6 },
+        "decimation": { "type": "integer", "minimum": 2, "maximum": 32 },
+        "diffDelay": { "type": "integer", "minimum": 1, "maximum": 2, "default": 1 }
+      }
+    },
+    "crc": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["crcWidth", "polynomial"],
+      "properties": {
+        "crcWidth": { "type": "integer", "minimum": 4, "maximum": 32 },
+        "polynomial": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "rs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["symbolBits", "primitivePoly", "constant"],
+      "properties": {
+        "symbolBits": { "type": "integer", "minimum": 3, "maximum": 12 },
+        "primitivePoly": { "type": "integer", "minimum": 1 },
+        "constant": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "viterbi": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["constraintLength", "g0", "g1"],
+      "properties": {
+        "constraintLength": { "type": "integer", "minimum": 2, "maximum": 5 },
+        "g0": { "type": "integer", "minimum": 1 },
+        "g1": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "compressor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operands"],
+      "properties": {
+        "operands": { "type": "integer", "minimum": 2, "maximum": 16 }
+      }
+    },
+    "median": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["size"],
+      "properties": {
+        "size": { "type": "integer", "enum": [4, 8, 16] }
+      }
+    }
+  }
+}

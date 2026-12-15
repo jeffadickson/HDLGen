@@ -1,0 +1,15 @@
+record Spec {
+    mode: string
+    size: integer
+    rows: integer
+}
+record Cfg {
+    kind: string
+    moduleName: string
+    dataWidth: integer
+    signed: boolean
+    targets: List<string>
+    generateTestbench: boolean
+    perm: Spec
+}
+return Cfg { kind = "perm", moduleName = "spiral_perm_demo", dataWidth = 16, signed = false, targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"], generateTestbench = true, perm = Spec { mode = "stride", size = 8, rows = 2 } }

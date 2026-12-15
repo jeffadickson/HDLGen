@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/HDLGen.Verified/HDLGen.Verified.csproj" />
+    <Project Path="src/HDLGen.Core/HDLGen.Core.csproj" />
+    <Project Path="src/HDLGen.Cli/HDLGen.Cli.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/HDLGen.Tests/HDLGen.Tests.csproj" />
+  </Folder>
+</Solution>

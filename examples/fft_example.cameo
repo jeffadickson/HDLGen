@@ -1,0 +1,30 @@
+// SPIRAL Radix-2 Fixed-Point FFT Core Cameo config
+record FftSpec {
+    size: integer
+    inverse: boolean
+    twiddleBits: integer
+    scaled: boolean
+}
+record GenConfig {
+    kind: string
+    moduleName: string
+    dataWidth: integer
+    signed: boolean
+    targets: List<string>
+    generateTestbench: boolean
+    fft: FftSpec
+}
+return GenConfig {
+    kind = "fft",
+    moduleName = "spiral_fft8_demo",
+    dataWidth = 16,
+    signed = true,
+    targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"],
+    generateTestbench = true,
+    fft = FftSpec {
+        size = 8,
+        inverse = false,
+        twiddleBits = 12,
+        scaled = true
+    }
+}

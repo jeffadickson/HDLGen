@@ -1,0 +1,13 @@
+record Spec {
+    size: integer
+}
+record Cfg {
+    kind: string
+    moduleName: string
+    dataWidth: integer
+    signed: boolean
+    targets: List<string>
+    generateTestbench: boolean
+    wht: Spec
+}
+return Cfg { kind = "wht", moduleName = "spiral_wht8_demo", dataWidth = 16, signed = true, targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"], generateTestbench = true, wht = Spec { size = 8 } }

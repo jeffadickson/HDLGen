@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>preview</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\HDLGen.Verified\HDLGen.Verified.csproj" />
+    <ProjectReference Include="..\..\..\Cameo-script\src\Cameo\Cameo.csproj" />
+  </ItemGroup>
+</Project>

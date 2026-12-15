@@ -1,0 +1,15 @@
+record Spec {
+    symbolBits: integer
+    primitivePoly: integer
+    constant: integer
+}
+record Cfg {
+    kind: string
+    moduleName: string
+    dataWidth: integer
+    signed: boolean
+    targets: List<string>
+    generateTestbench: boolean
+    rs: Spec
+}
+return Cfg { kind = "rs", moduleName = "spiral_rs_demo", dataWidth = 8, signed = false, targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"], generateTestbench = true, rs = Spec { symbolBits = 8, primitivePoly = 29, constant = 11 } }

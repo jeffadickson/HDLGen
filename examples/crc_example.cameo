@@ -1,0 +1,14 @@
+record Spec {
+    crcWidth: integer
+    polynomial: integer
+}
+record Cfg {
+    kind: string
+    moduleName: string
+    dataWidth: integer
+    signed: boolean
+    targets: List<string>
+    generateTestbench: boolean
+    crc: Spec
+}
+return Cfg { kind = "crc", moduleName = "spiral_crc8_demo", dataWidth = 8, signed = false, targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"], generateTestbench = true, crc = Spec { crcWidth = 8, polynomial = 7 } }

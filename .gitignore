@@ -1,0 +1,16 @@
+# .NET build artifacts
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# Test & generated outputs
+out_test/
+generated/
+*.vvp
+*.vcd
+
+# Local downloaded tools & third-party reference archives
+.tools/
+reference/
