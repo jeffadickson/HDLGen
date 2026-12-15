@@ -12,4 +12,4 @@ record Cfg {
     generateTestbench: boolean
     perm: Spec
 }
-return Cfg { kind = "perm", moduleName = "spiral_perm_demo", dataWidth = 16, signed = false, targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"], generateTestbench = true, perm = Spec { mode = "stride", size = 8, rows = 2 } }
+return Cfg { kind = "perm", moduleName = "hdlgen_perm_demo", dataWidth = 16, signed = false, targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"], generateTestbench = true, perm = Spec { mode = "stride", size = 8, rows = 2 } }

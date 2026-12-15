@@ -45,6 +45,12 @@ public sealed record MedianDesign(
     string ModuleName, int DataWidth, bool Signed, int Size, int MedianIndex,
     IReadOnlyList<IReadOnlyList<ComparatorIr>> Stages) : HardwareDesign(ModuleName, DataWidth, Signed);
 
+public sealed record FftMulDesign(
+    string ModuleName, int DataWidth, bool Signed, int Size, int LogN, int Limbs, int LimbBits,
+    int OperandBits, int ProductBits, int Modulus, int Root, int InvRoot, int InvN,
+    IReadOnlyList<int> BitReversal, IReadOnlyList<IReadOnlyList<ButterflyIr>> Stages,
+    IReadOnlyList<int> FwdTwiddles, IReadOnlyList<int> InvTwiddles) : HardwareDesign(ModuleName, DataWidth, Signed);
+
 public static partial class VerifiedSynthesizer
 {
     private static bool[] ToBoolBits(int value, int width)
@@ -67,6 +73,7 @@ public static partial class VerifiedSynthesizer
         "viterbi" => SynthesizeViterbi(cfg),
         "compressor" => SynthesizeCompressor(cfg),
         "median" => SynthesizeMedian(cfg),
+        "fftmul" => SynthesizeFftMul(cfg),
         _ => throw new InvalidOperationException($"Unknown generator kind '{cfg.Kind}'")
     };
 
@@ -191,5 +198,42 @@ public static partial class VerifiedSynthesizer
                 .Select(c => new ComparatorIr((int)c.dtor_lo, (int)c.dtor_hi, c.dtor_ascending)).ToArray())
             .ToArray();
         return new MedianDesign(cfg.ModuleName, cfg.DataWidth, cfg.Signed, opts.Size, (int)medIdx, stages);
+    }
+
+    private static int ModInverse(int a, int m)
+    {
+        int t = 0, newT = 1, r = m, newR = ((a % m) + m) % m;
+        while (newR != 0)
+        {
+            int q = r / newR;
+            (t, newT) = (newT, t - q * newT);
+            (r, newR) = (newR, r - q * newR);
+        }
+        if (r != 1) throw new InvalidOperationException($"{a} is not invertible mod {m}.");
+        return t < 0 ? t + m : t;
+    }
+
+    private static FftMulDesign SynthesizeFftMul(HdlGenConfig cfg)
+    {
+        var opts = cfg.FftMul!;
+        int logN = (int)Math.Log2(opts.Size);
+        int invRoot = ModInverse(opts.Root, opts.Modulus);
+        int invN = ModInverse(opts.Size, opts.Modulus);
+        var plan = HdlGenVerified.__default.RunFftMul(
+            new BigInteger(logN), new BigInteger(opts.LimbBits), new BigInteger(opts.Modulus),
+            new BigInteger(opts.Root), new BigInteger(invRoot), new BigInteger(invN));
+        var stages = plan.dtor_stages.CloneAsArray()
+            .Select(st => (IReadOnlyList<ButterflyIr>)st.CloneAsArray()
+                .Select(bf => new ButterflyIr((int)bf.dtor_top, (int)bf.dtor_bot, (int)bf.dtor_twiddleIdx)).ToArray())
+            .ToArray();
+        int limbs = opts.Size / 2;
+        int opBits = limbs * opts.LimbBits;
+        return new FftMulDesign(
+            cfg.ModuleName, opBits, false, opts.Size, logN, limbs, opts.LimbBits,
+            opBits, opBits * 2, opts.Modulus, opts.Root, invRoot, invN,
+            plan.dtor_bitRev.CloneAsArray().Select(v => (int)v).ToArray(),
+            stages,
+            plan.dtor_fwdTwiddles.CloneAsArray().Select(v => (int)v).ToArray(),
+            plan.dtor_invTwiddles.CloneAsArray().Select(v => (int)v).ToArray());
     }
 }

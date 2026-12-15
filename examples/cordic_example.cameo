@@ -10,4 +10,4 @@ record Cfg {
     generateTestbench: boolean
     cordic: Spec
 }
-return Cfg { kind = "cordic", moduleName = "spiral_cordic_demo", dataWidth = 16, signed = true, targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"], generateTestbench = true, cordic = Spec { iterations = 8 } }
+return Cfg { kind = "cordic", moduleName = "hdlgen_cordic_demo", dataWidth = 16, signed = true, targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"], generateTestbench = true, cordic = Spec { iterations = 8 } }

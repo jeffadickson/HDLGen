@@ -51,6 +51,9 @@ rust-sync = false
 [options_by_module.MedianCore]
 legacy-module-names = false
 rust-sync = false
+[options_by_module.FftMulCore]
+legacy-module-names = false
+rust-sync = false
 [options_by_module.HdlGenVerified]
 legacy-module-names = false
 rust-sync = false

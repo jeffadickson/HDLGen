@@ -1,4 +1,4 @@
-// SPIRAL Optical OFDM Transmitter (IFFT + Cyclic Prefix) Cameo config
+// Optical OFDM Transmitter (IFFT + Cyclic Prefix) Cameo config
 record OfdmSpec {
     size: integer
     cpLength: integer
@@ -16,7 +16,7 @@ record GenConfig {
 }
 return GenConfig {
     kind = "ofdm",
-    moduleName = "spiral_ofdm8_demo",
+    moduleName = "hdlgen_ofdm8_demo",
     dataWidth = 16,
     signed = true,
     targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"],

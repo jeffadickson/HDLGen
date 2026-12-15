@@ -18,6 +18,7 @@ public sealed partial class AmaranthBackend
         ViterbiDesign d => EmitSimplePy(d.ModuleName, $"Viterbi(K={d.ConstraintLength}, states={d.NumStates})", 2, 1),
         CompressorDesign d => EmitSimplePy(d.ModuleName, $"Compressor(K={d.Operands}, layers={d.Layers.Count})", d.OutWidth, d.Operands),
         MedianDesign d => EmitSimplePy(d.ModuleName, $"Median(N={d.Size}, idx={d.MedianIndex})", d.DataWidth, d.Size),
+        FftMulDesign d => EmitSimplePy(d.ModuleName, $"FftMul({d.OperandBits}x{d.OperandBits} via {d.Size}-pt NTT mod {d.Modulus})", d.ProductBits, 2),
         _ => throw new NotSupportedException($"Unsupported design: {design.GetType().Name}")
     };
 

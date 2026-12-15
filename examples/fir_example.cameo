@@ -1,4 +1,4 @@
-// SPIRAL Multiplierless Transposed Direct Form FIR Filter Cameo config
+// Multiplierless Transposed Direct Form FIR Filter Cameo config
 record FirSpec {
     coefficients: List<integer>
     accumulatorWidth: integer
@@ -14,7 +14,7 @@ record GenConfig {
 }
 return GenConfig {
     kind = "fir",
-    moduleName = "spiral_fir_demo",
+    moduleName = "hdlgen_fir_demo",
     dataWidth = 16,
     signed = true,
     targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"],

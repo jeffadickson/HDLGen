@@ -159,7 +159,7 @@ module McmCore {
     idx := |nodes|;
   }
 
-  // SPIRAL Hcub / RAG-n Optimal Part (A-distance 1):
+  // Hcub / RAG-n Optimal Part (A-distance 1):
   // Try to synthesize target c in a single Add/Sub from any pair (u, v) already in the graph with shift s in [0..16].
   method TrySynthesizeDistanceOne(nodes: seq<McmNode>, c: int)
     returns (found: bool, next: seq<McmNode>, idx: nat)
@@ -221,7 +221,7 @@ module McmCore {
     return false, nodes, 0;
   }
 
-  // Synthesizes a positive integer constant using SPIRAL Hcub distance-1 sharing + NAF/CSD fallback.
+  // Synthesizes a positive integer constant using Hcub distance-1 sharing + NAF/CSD fallback.
   method SynthesizePositive(nodes: seq<McmNode>, c: nat) returns (next: seq<McmNode>, idx: nat)
     requires ValidGraph(nodes)
     requires c >= 1

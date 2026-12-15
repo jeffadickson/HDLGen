@@ -10,4 +10,4 @@ record Cfg {
     generateTestbench: boolean
     compressor: Spec
 }
-return Cfg { kind = "compressor", moduleName = "spiral_compressor_demo", dataWidth = 16, signed = true, targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"], generateTestbench = true, compressor = Spec { operands = 7 } }
+return Cfg { kind = "compressor", moduleName = "hdlgen_compressor_demo", dataWidth = 16, signed = true, targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"], generateTestbench = true, compressor = Spec { operands = 7 } }

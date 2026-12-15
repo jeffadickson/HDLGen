@@ -5,6 +5,7 @@ include "FftCore.dfy"
 include "LdpcCore.dfy"
 include "OfdmCore.dfy"
 include "ExtraCores.dfy"
+include "FftMulCore.dfy"
 
 module HdlGenVerified {
   import McmCore
@@ -24,6 +25,7 @@ module HdlGenVerified {
   import ViterbiCore
   import CompressorCore
   import MedianCore
+  import FftMulCore
 
   method RunMcm(targets: seq<int>) returns (nodes: seq<McmCore.McmNode>, outputs: seq<nat>)
     ensures McmCore.ValidGraph(nodes)
@@ -169,5 +171,14 @@ module HdlGenVerified {
     ensures SortCore.ValidNetwork(stages, McmCore.Pow2(logN))
   {
     stages, medianIdx := MedianCore.SynthesizeMedian(logN);
+  }
+
+  method RunFftMul(logN: nat, limbBits: nat, modulus: nat, root: nat, invRoot: nat, invN: nat)
+    returns (plan: FftMulCore.FftMulPlan)
+    requires FftMulCore.ValidFftMulParams(logN, limbBits, modulus, root, invRoot, invN)
+    ensures |plan.stages| == logN
+    ensures |plan.bitRev| == McmCore.Pow2(logN)
+  {
+    plan := FftMulCore.SynthesizeFftMul(logN, limbBits, modulus, root, invRoot, invN);
   }
 }

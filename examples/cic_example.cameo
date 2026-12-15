@@ -12,4 +12,4 @@ record Cfg {
     generateTestbench: boolean
     cic: Spec
 }
-return Cfg { kind = "cic", moduleName = "spiral_cic_demo", dataWidth = 16, signed = true, targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"], generateTestbench = true, cic = Spec { stages = 3, decimation = 4, diffDelay = 1 } }
+return Cfg { kind = "cic", moduleName = "hdlgen_cic_demo", dataWidth = 16, signed = true, targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"], generateTestbench = true, cic = Spec { stages = 3, decimation = 4, diffDelay = 1 } }

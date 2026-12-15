@@ -12,4 +12,4 @@ record Cfg {
     generateTestbench: boolean
     viterbi: Spec
 }
-return Cfg { kind = "viterbi", moduleName = "spiral_viterbi_demo", dataWidth = 8, signed = false, targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"], generateTestbench = true, viterbi = Spec { constraintLength = 3, g0 = 7, g1 = 5 } }
+return Cfg { kind = "viterbi", moduleName = "hdlgen_viterbi_demo", dataWidth = 8, signed = false, targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"], generateTestbench = true, viterbi = Spec { constraintLength = 3, g0 = 7, g1 = 5 } }

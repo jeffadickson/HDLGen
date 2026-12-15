@@ -1,12 +1,12 @@
 {
-  "title": "HDLGen SPIRAL Hardware Generator Configuration",
+  "title": "HDLGen Hardware Generator Configuration",
   "type": "object",
   "additionalProperties": false,
   "required": ["kind", "moduleName"],
   "properties": {
     "kind": {
       "type": "string",
-      "enum": ["mcm", "fir", "iir", "sort", "fft", "ldpc", "ofdm", "mmcm", "perm", "wht", "ntt", "cordic", "cic", "crc", "rs", "viterbi", "compressor", "median"]
+      "enum": ["mcm", "fir", "iir", "sort", "fft", "ldpc", "ofdm", "mmcm", "perm", "wht", "ntt", "cordic", "cic", "crc", "rs", "viterbi", "compressor", "median", "fftmul"]
     },
     "moduleName": {
       "type": "string",
@@ -291,6 +291,17 @@
       "required": ["size"],
       "properties": {
         "size": { "type": "integer", "enum": [4, 8, 16] }
+      }
+    },
+    "fftmul": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["size", "limbBits", "modulus", "root"],
+      "properties": {
+        "size": { "type": "integer", "enum": [4, 8, 16, 32] },
+        "limbBits": { "type": "integer", "minimum": 2, "maximum": 8 },
+        "modulus": { "type": "integer", "minimum": 5, "maximum": 65537 },
+        "root": { "type": "integer", "minimum": 2, "maximum": 65536 }
       }
     }
   }

@@ -2,7 +2,7 @@ include "McmCore.dfy"
 include "SortCore.dfy"
 include "FftCore.dfy"
 
-// 1. Time-Multiplexed MCM (SPIRAL muxmcmtool / kmult)
+// 1. Time-Multiplexed MCM (muxed adder/shift block)
 module MmcmCore {
   import McmCore
 
@@ -16,7 +16,7 @@ module MmcmCore {
   }
 }
 
-// 2. SPIRAL Streaming Permutation (bit-reversal, stride L_k^N, transpose)
+// 2. Streaming Permutation (bit-reversal, stride L_k^N, transpose)
 module PermCore {
   import McmCore
   import FftCore

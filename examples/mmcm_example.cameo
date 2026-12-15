@@ -10,4 +10,4 @@ record Cfg {
     generateTestbench: boolean
     mmcm: Spec
 }
-return Cfg { kind = "mmcm", moduleName = "spiral_mmcm_demo", dataWidth = 16, signed = true, targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"], generateTestbench = true, mmcm = Spec { constants = [5, 13, 29, -45] } }
+return Cfg { kind = "mmcm", moduleName = "hdlgen_mmcm_demo", dataWidth = 16, signed = true, targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"], generateTestbench = true, mmcm = Spec { constants = [5, 13, 29, -45] } }

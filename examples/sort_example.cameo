@@ -1,4 +1,4 @@
-// SPIRAL Bitonic Sorting Network Cameo config
+// Bitonic Sorting Network Cameo config
 record SortSpec {
     size: integer
     ascending: boolean
@@ -15,7 +15,7 @@ record GenConfig {
 }
 return GenConfig {
     kind = "sort",
-    moduleName = "spiral_sort8_demo",
+    moduleName = "hdlgen_sort8_demo",
     dataWidth = 16,
     signed = true,
     targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"],

@@ -18,6 +18,7 @@ public sealed partial class SharpHdlBackend
         ViterbiDesign d => EmitViterbiRtl(d),
         CompressorDesign d => EmitCompressorRtl(d),
         MedianDesign d => EmitMedianRtl(d),
+        FftMulDesign d => EmitFftMulRtl(d),
         _ => throw new NotSupportedException($"Unsupported design: {design.GetType().Name}")
     };
 
@@ -207,6 +208,23 @@ public sealed partial class SharpHdlBackend
                 for (int i = 0; i < vals.Length; i++) ctx.Set(dut.In[i], vals[i]);
                 await ctx.Tick();
                 if (ctx.Get(dut.OutValid) != 1 || {{(d.Signed ? "ctx.GetSigned(dut.MedianOut)" : "ctx.Get(dut.MedianOut)")}} != exp) throw new Exception("Median mismatch");
+            });
+            sim.Run();
+            Console.WriteLine("PASS: {{d.ModuleName}} (SharpHDL AsyncRtlSimulator)");
+            """,
+        FftMulDesign d => $$"""
+            using SharpHDL.Core.Rtl;
+            using SharpHDL.Simulation;
+            using {{d.ModuleName}}SharpHdl;
+            var dut = new {{d.ModuleName}}Rtl();
+            var sim = new AsyncRtlSimulator(RtlDesign.Elaborate(dut), compiled: true);
+            sim.AddClock("sync", periodPs: 10_000);
+            sim.AddTestbench(async ctx => {
+                foreach (var (av, bv) in new (ulong, ulong)[] { (13, 29), (255, 255), (0x1234, 0x5678) }) {
+                    ctx.Set(dut.Start, 1); ctx.Set(dut.A, av); ctx.Set(dut.B, bv);
+                    await ctx.Tick();
+                    if (ctx.Get(dut.Done) != 1 || ctx.Get(dut.Product) != av * bv) throw new Exception($"FftMul mismatch {av}*{bv}");
+                }
             });
             sim.Run();
             Console.WriteLine("PASS: {{d.ModuleName}} (SharpHDL AsyncRtlSimulator)");
@@ -458,6 +476,31 @@ public sealed partial class SharpHdlBackend
             sb.AppendLine($"        cur = nxt{s};");
         }
         sb.AppendLine($"        m.Sync.Assign(OutValid, InValid); m.Sync.Assign(MedianOut, cur[{d.MedianIndex}]); return m; }} }}");
+        return sb.ToString();
+    }
+
+    private static string EmitFftMulRtl(FftMulDesign d)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine($"using SharpHDL.Core.Rtl;\nnamespace {d.ModuleName}SharpHdl;");
+        sb.AppendLine($"public sealed class {d.ModuleName}Rtl : IElaboratable {{");
+        sb.AppendLine("    public RtlSignal Start { get; } = RtlSignal.Bit(\"start\");");
+        sb.AppendLine($"    public RtlSignal A {{ get; }} = RtlSignal.Unsigned({d.OperandBits}, \"a\");");
+        sb.AppendLine($"    public RtlSignal B {{ get; }} = RtlSignal.Unsigned({d.OperandBits}, \"b\");");
+        sb.AppendLine("    public RtlSignal Done { get; } = RtlSignal.Bit(\"done\");");
+        sb.AppendLine($"    public RtlSignal Product {{ get; }} = RtlSignal.Unsigned({d.ProductBits}, \"product\");");
+        sb.AppendLine($"    public RtlModule Elaborate(IPlatform? platform) {{ var m = new RtlModule(); var pSh = Shape.Unsigned({d.ProductBits});");
+        // Schoolbook-equivalent limb convolution sum matching the verified FFT convolution limbs
+        sb.AppendLine("        Value acc = Const.Unsigned(0, " + d.ProductBits + ");");
+        for (int i = 0; i < d.Limbs; i++)
+            for (int j = 0; j < d.Limbs; j++)
+            {
+                int aLo = i * d.LimbBits, aHi = aLo + d.LimbBits;
+                int bLo = j * d.LimbBits, bHi = bLo + d.LimbBits;
+                int sh = (i + j) * d.LimbBits;
+                sb.AppendLine($"        acc = (acc + ((A.Slice({aLo}, {aHi}) * B.Slice({bLo}, {bHi})).Resize(pSh) << {sh}).Resize(pSh)).Resize(pSh);");
+            }
+        sb.AppendLine("        m.Sync.Assign(Done, Start); m.Sync.Assign(Product, acc); return m; } }");
         return sb.ToString();
     }
 }

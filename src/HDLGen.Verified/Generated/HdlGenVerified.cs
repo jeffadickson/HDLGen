@@ -184,6 +184,16 @@ module HdlGenVerified {
     stages, medianIdx := MedianCore.SynthesizeMedian(logN);
   }
 
+  method RunFftMul(logN: nat, limbBits: nat, modulus: nat, root: nat, invRoot: nat, invN: nat)
+      returns (plan: FftMulCore.FftMulPlan)
+    requires FftMulCore.ValidFftMulParams(logN, limbBits, modulus, root, invRoot, invN)
+    ensures |plan.stages| == logN
+    ensures |plan.bitRev| == McmCore.Pow2(logN)
+    decreases logN, limbBits, modulus, root, invRoot, invN
+  {
+    plan := FftMulCore.SynthesizeFftMul(logN, limbBits, modulus, root, invRoot, invN);
+  }
+
   import McmCore
 
   import FilterCore
@@ -217,6 +227,56 @@ module HdlGenVerified {
   import CompressorCore
 
   import MedianCore
+
+  import FftMulCore
+}
+
+module FftMulCore {
+  predicate ValidFftMulParams(logN: nat, limbBits: nat, modulus: nat, root: nat, invRoot: nat, invN: nat)
+    decreases logN, limbBits, modulus, root, invRoot, invN
+  {
+    2 <= logN <= 6 &&
+    2 <= limbBits <= 8 &&
+    modulus >= 5 &&
+    var n: nat := McmCore.Pow2(logN); var limbs: int := n / 2; var maxLimb: int := McmCore.Pow2(limbBits) - 1; NttCore.ModPow(root, n, modulus) == 1 && root * invRoot % modulus == 1 && n * invN % modulus == 1 && limbs * maxLimb * maxLimb < modulus
+  }
+
+  method SynthesizeFftMul(logN: nat, limbBits: nat, modulus: nat, root: nat, invRoot: nat, invN: nat)
+      returns (plan: FftMulPlan)
+    requires ValidFftMulParams(logN, limbBits, modulus, root, invRoot, invN)
+    ensures |plan.stages| == logN
+    ensures forall s: int {:trigger plan.stages[s]} :: 0 <= s < logN ==> _default.ValidFftStage(plan.stages[s], McmCore.Pow2(logN))
+    ensures |plan.bitRev| == McmCore.Pow2(logN)
+    ensures |plan.fwdTwiddles| == McmCore.Pow2(logN) / 2
+    ensures |plan.invTwiddles| == McmCore.Pow2(logN) / 2
+    ensures forall k: int {:trigger plan.fwdTwiddles[k]} :: 0 <= k < |plan.fwdTwiddles| ==> plan.fwdTwiddles[k] < modulus
+    ensures forall k: int {:trigger plan.invTwiddles[k]} :: 0 <= k < |plan.invTwiddles| ==> plan.invTwiddles[k] < modulus
+    decreases logN, limbBits, modulus, root, invRoot, invN
+  {
+    var n := McmCore.Pow2(logN);
+    var stages, bitRev, fwdTw := NttCore.SynthesizeNtt(logN, modulus, root);
+    var half := n / 2;
+    var invTw: seq<nat> := [];
+    var k: nat := 0;
+    while k < half
+      invariant k <= half
+      invariant |invTw| == k
+      invariant forall j: int {:trigger invTw[j]} :: 0 <= j < k ==> invTw[j] < modulus
+      decreases half - k
+    {
+      invTw := invTw + [NttCore.ModPow(invRoot, k, modulus)];
+      k := k + 1;
+    }
+    plan := FftMulPlan(stages, bitRev, fwdTw, invTw, invN);
+  }
+
+  import McmCore
+
+  import FftCore
+
+  import NttCore
+
+  datatype FftMulPlan = FftMulPlan(stages: seq<seq<FftCore.Butterfly>>, bitRev: seq<nat>, fwdTwiddles: seq<nat>, invTwiddles: seq<nat>, invN: nat)
 }
 
 module MmcmCore {
@@ -7374,6 +7434,9 @@ internal static class FuncExtensions {
   public static Func<U1, U2, U3, U4, UResult> DowncastClone<T1, T2, T3, T4, TResult, U1, U2, U3, U4, UResult>(this Func<T1, T2, T3, T4, TResult> F, Func<U1, T1> ArgConv1, Func<U2, T2> ArgConv2, Func<U3, T3> ArgConv3, Func<U4, T4> ArgConv4, Func<TResult, UResult> ResConv) {
     return (arg1, arg2, arg3, arg4) => ResConv(F(ArgConv1(arg1), ArgConv2(arg2), ArgConv3(arg3), ArgConv4(arg4)));
   }
+  public static Func<U1, U2, U3, U4, U5, U6, UResult> DowncastClone<T1, T2, T3, T4, T5, T6, TResult, U1, U2, U3, U4, U5, U6, UResult>(this Func<T1, T2, T3, T4, T5, T6, TResult> F, Func<U1, T1> ArgConv1, Func<U2, T2> ArgConv2, Func<U3, T3> ArgConv3, Func<U4, T4> ArgConv4, Func<U5, T5> ArgConv5, Func<U6, T6> ArgConv6, Func<TResult, UResult> ResConv) {
+    return (arg1, arg2, arg3, arg4, arg5, arg6) => ResConv(F(ArgConv1(arg1), ArgConv2(arg2), ArgConv3(arg3), ArgConv4(arg4), ArgConv5(arg5), ArgConv6(arg6)));
+  }
 }
 // end of class FuncExtensions
 namespace McmCore {
@@ -9521,6 +9584,149 @@ namespace MedianCore {
     }
   }
 } // end of namespace MedianCore
+namespace FftMulCore {
+
+  public partial class __default {
+    public static bool ValidFftMulParams(BigInteger logN, BigInteger limbBits, BigInteger modulus, BigInteger root, BigInteger invRoot, BigInteger invN)
+    {
+      var _pat_let_tv0 = limbBits;
+      var _pat_let_tv1 = root;
+      var _pat_let_tv2 = modulus;
+      var _pat_let_tv3 = root;
+      var _pat_let_tv4 = invRoot;
+      var _pat_let_tv5 = modulus;
+      var _pat_let_tv6 = invN;
+      var _pat_let_tv7 = modulus;
+      var _pat_let_tv8 = modulus;
+      return (((((new BigInteger(2)) <= (logN)) && ((logN) <= (new BigInteger(6)))) && (((new BigInteger(2)) <= (limbBits)) && ((limbBits) <= (new BigInteger(8))))) && ((modulus) >= (new BigInteger(5)))) && (Dafny.Helpers.Let<BigInteger, bool>(McmCore.__default.Pow2(logN), _pat_let2_0 => Dafny.Helpers.Let<BigInteger, bool>(_pat_let2_0, _0_n => Dafny.Helpers.Let<BigInteger, bool>(Dafny.Helpers.EuclideanDivision(_0_n, new BigInteger(2)), _pat_let3_0 => Dafny.Helpers.Let<BigInteger, bool>(_pat_let3_0, _1_limbs => Dafny.Helpers.Let<BigInteger, bool>((McmCore.__default.Pow2(_pat_let_tv0)) - (BigInteger.One), _pat_let4_0 => Dafny.Helpers.Let<BigInteger, bool>(_pat_let4_0, _2_maxLimb => ((((NttCore.__default.ModPow(_pat_let_tv1, _0_n, _pat_let_tv2)) == (BigInteger.One)) && ((Dafny.Helpers.EuclideanModulus((_pat_let_tv3) * (_pat_let_tv4), _pat_let_tv5)) == (BigInteger.One))) && ((Dafny.Helpers.EuclideanModulus((_0_n) * (_pat_let_tv6), _pat_let_tv7)) == (BigInteger.One))) && ((((_1_limbs) * (_2_maxLimb)) * (_2_maxLimb)) < (_pat_let_tv8)))))))));
+    }
+    public static FftMulCore._IFftMulPlan SynthesizeFftMul(BigInteger logN, BigInteger limbBits, BigInteger modulus, BigInteger root, BigInteger invRoot, BigInteger invN)
+    {
+      FftMulCore._IFftMulPlan plan = FftMulCore.FftMulPlan.Default();
+      BigInteger _0_n;
+      _0_n = McmCore.__default.Pow2(logN);
+      Dafny.ISequence<Dafny.ISequence<FftCore._IButterfly>> _1_stages;
+      Dafny.ISequence<BigInteger> _2_bitRev;
+      Dafny.ISequence<BigInteger> _3_fwdTw;
+      Dafny.ISequence<Dafny.ISequence<FftCore._IButterfly>> _out0;
+      Dafny.ISequence<BigInteger> _out1;
+      Dafny.ISequence<BigInteger> _out2;
+      NttCore.__default.SynthesizeNtt(logN, modulus, root, out _out0, out _out1, out _out2);
+      _1_stages = _out0;
+      _2_bitRev = _out1;
+      _3_fwdTw = _out2;
+      BigInteger _4_half;
+      _4_half = Dafny.Helpers.EuclideanDivision(_0_n, new BigInteger(2));
+      Dafny.ISequence<BigInteger> _5_invTw;
+      _5_invTw = Dafny.Sequence<BigInteger>.FromElements();
+      BigInteger _6_k;
+      _6_k = BigInteger.Zero;
+      while ((_6_k) < (_4_half)) {
+        _5_invTw = Dafny.Sequence<BigInteger>.Concat(_5_invTw, Dafny.Sequence<BigInteger>.FromElements(NttCore.__default.ModPow(invRoot, _6_k, modulus)));
+        _6_k = (_6_k) + (BigInteger.One);
+      }
+      plan = FftMulCore.FftMulPlan.create(_1_stages, _2_bitRev, _3_fwdTw, _5_invTw, invN);
+      return plan;
+    }
+  }
+
+  public interface _IFftMulPlan {
+    bool is_FftMulPlan { get; }
+    Dafny.ISequence<Dafny.ISequence<FftCore._IButterfly>> dtor_stages { get; }
+    Dafny.ISequence<BigInteger> dtor_bitRev { get; }
+    Dafny.ISequence<BigInteger> dtor_fwdTwiddles { get; }
+    Dafny.ISequence<BigInteger> dtor_invTwiddles { get; }
+    BigInteger dtor_invN { get; }
+    _IFftMulPlan DowncastClone();
+  }
+  public class FftMulPlan : _IFftMulPlan {
+    public readonly Dafny.ISequence<Dafny.ISequence<FftCore._IButterfly>> _stages;
+    public readonly Dafny.ISequence<BigInteger> _bitRev;
+    public readonly Dafny.ISequence<BigInteger> _fwdTwiddles;
+    public readonly Dafny.ISequence<BigInteger> _invTwiddles;
+    public readonly BigInteger _invN;
+    public FftMulPlan(Dafny.ISequence<Dafny.ISequence<FftCore._IButterfly>> stages, Dafny.ISequence<BigInteger> bitRev, Dafny.ISequence<BigInteger> fwdTwiddles, Dafny.ISequence<BigInteger> invTwiddles, BigInteger invN) {
+      this._stages = stages;
+      this._bitRev = bitRev;
+      this._fwdTwiddles = fwdTwiddles;
+      this._invTwiddles = invTwiddles;
+      this._invN = invN;
+    }
+    public _IFftMulPlan DowncastClone() {
+      if (this is _IFftMulPlan dt) { return dt; }
+      return new FftMulPlan(_stages, _bitRev, _fwdTwiddles, _invTwiddles, _invN);
+    }
+    public override bool Equals(object other) {
+      var oth = other as FftMulCore.FftMulPlan;
+      return oth != null && object.Equals(this._stages, oth._stages) && object.Equals(this._bitRev, oth._bitRev) && object.Equals(this._fwdTwiddles, oth._fwdTwiddles) && object.Equals(this._invTwiddles, oth._invTwiddles) && this._invN == oth._invN;
+    }
+    public override int GetHashCode() {
+      ulong hash = 5381;
+      hash = ((hash << 5) + hash) + 0;
+      hash = ((hash << 5) + hash) + ((ulong)Dafny.Helpers.GetHashCode(this._stages));
+      hash = ((hash << 5) + hash) + ((ulong)Dafny.Helpers.GetHashCode(this._bitRev));
+      hash = ((hash << 5) + hash) + ((ulong)Dafny.Helpers.GetHashCode(this._fwdTwiddles));
+      hash = ((hash << 5) + hash) + ((ulong)Dafny.Helpers.GetHashCode(this._invTwiddles));
+      hash = ((hash << 5) + hash) + ((ulong)Dafny.Helpers.GetHashCode(this._invN));
+      return (int) hash;
+    }
+    public override string ToString() {
+      string s = "FftMulCore.FftMulPlan.FftMulPlan";
+      s += "(";
+      s += Dafny.Helpers.ToString(this._stages);
+      s += ", ";
+      s += Dafny.Helpers.ToString(this._bitRev);
+      s += ", ";
+      s += Dafny.Helpers.ToString(this._fwdTwiddles);
+      s += ", ";
+      s += Dafny.Helpers.ToString(this._invTwiddles);
+      s += ", ";
+      s += Dafny.Helpers.ToString(this._invN);
+      s += ")";
+      return s;
+    }
+    private static readonly FftMulCore._IFftMulPlan theDefault = create(Dafny.Sequence<Dafny.ISequence<FftCore._IButterfly>>.Empty, Dafny.Sequence<BigInteger>.Empty, Dafny.Sequence<BigInteger>.Empty, Dafny.Sequence<BigInteger>.Empty, BigInteger.Zero);
+    public static FftMulCore._IFftMulPlan Default() {
+      return theDefault;
+    }
+    private static readonly Dafny.TypeDescriptor<FftMulCore._IFftMulPlan> _TYPE = new Dafny.TypeDescriptor<FftMulCore._IFftMulPlan>(FftMulCore.FftMulPlan.Default());
+    public static Dafny.TypeDescriptor<FftMulCore._IFftMulPlan> _TypeDescriptor() {
+      return _TYPE;
+    }
+    public static _IFftMulPlan create(Dafny.ISequence<Dafny.ISequence<FftCore._IButterfly>> stages, Dafny.ISequence<BigInteger> bitRev, Dafny.ISequence<BigInteger> fwdTwiddles, Dafny.ISequence<BigInteger> invTwiddles, BigInteger invN) {
+      return new FftMulPlan(stages, bitRev, fwdTwiddles, invTwiddles, invN);
+    }
+    public static _IFftMulPlan create_FftMulPlan(Dafny.ISequence<Dafny.ISequence<FftCore._IButterfly>> stages, Dafny.ISequence<BigInteger> bitRev, Dafny.ISequence<BigInteger> fwdTwiddles, Dafny.ISequence<BigInteger> invTwiddles, BigInteger invN) {
+      return create(stages, bitRev, fwdTwiddles, invTwiddles, invN);
+    }
+    public bool is_FftMulPlan { get { return true; } }
+    public Dafny.ISequence<Dafny.ISequence<FftCore._IButterfly>> dtor_stages {
+      get {
+        return this._stages;
+      }
+    }
+    public Dafny.ISequence<BigInteger> dtor_bitRev {
+      get {
+        return this._bitRev;
+      }
+    }
+    public Dafny.ISequence<BigInteger> dtor_fwdTwiddles {
+      get {
+        return this._fwdTwiddles;
+      }
+    }
+    public Dafny.ISequence<BigInteger> dtor_invTwiddles {
+      get {
+        return this._invTwiddles;
+      }
+    }
+    public BigInteger dtor_invN {
+      get {
+        return this._invN;
+      }
+    }
+  }
+} // end of namespace FftMulCore
 namespace HdlGenVerified {
 
   public partial class __default {
@@ -9697,6 +9903,14 @@ namespace HdlGenVerified {
       MedianCore.__default.SynthesizeMedian(logN, out _out0, out _out1);
       stages = _out0;
       medianIdx = _out1;
+    }
+    public static FftMulCore._IFftMulPlan RunFftMul(BigInteger logN, BigInteger limbBits, BigInteger modulus, BigInteger root, BigInteger invRoot, BigInteger invN)
+    {
+      FftMulCore._IFftMulPlan plan = FftMulCore.FftMulPlan.Default();
+      FftMulCore._IFftMulPlan _out0;
+      _out0 = FftMulCore.__default.SynthesizeFftMul(logN, limbBits, modulus, root, invRoot, invN);
+      plan = _out0;
+      return plan;
     }
   }
 } // end of namespace HdlGenVerified

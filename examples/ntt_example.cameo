@@ -12,4 +12,4 @@ record Cfg {
     generateTestbench: boolean
     ntt: Spec
 }
-return Cfg { kind = "ntt", moduleName = "spiral_ntt8_demo", dataWidth = 16, signed = false, targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"], generateTestbench = true, ntt = Spec { size = 8, modulus = 257, root = 4 } }
+return Cfg { kind = "ntt", moduleName = "hdlgen_ntt8_demo", dataWidth = 16, signed = false, targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"], generateTestbench = true, ntt = Spec { size = 8, modulus = 257, root = 4 } }

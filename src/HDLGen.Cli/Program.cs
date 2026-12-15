@@ -97,7 +97,7 @@ static string RequireArg(string[] a, ref int idx, string name)
 static void PrintUsage()
 {
     Console.WriteLine("""
-        HDLGen — Dafny-verified SPIRAL Hardware Generator (.NET 11 + CameoConfig)
+        HDLGen — Dafny-verified Hardware Generator (.NET 11 + CameoConfig)
 
         Usage:
           hdlgen <config.(cameo|json|yaml|toml)> [options]

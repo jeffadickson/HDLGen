@@ -11,4 +11,4 @@ record Cfg {
     generateTestbench: boolean
     crc: Spec
 }
-return Cfg { kind = "crc", moduleName = "spiral_crc8_demo", dataWidth = 8, signed = false, targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"], generateTestbench = true, crc = Spec { crcWidth = 8, polynomial = 7 } }
+return Cfg { kind = "crc", moduleName = "hdlgen_crc8_demo", dataWidth = 8, signed = false, targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"], generateTestbench = true, crc = Spec { crcWidth = 8, polynomial = 7 } }

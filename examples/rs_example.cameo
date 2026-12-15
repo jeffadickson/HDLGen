@@ -12,4 +12,4 @@ record Cfg {
     generateTestbench: boolean
     rs: Spec
 }
-return Cfg { kind = "rs", moduleName = "spiral_rs_demo", dataWidth = 8, signed = false, targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"], generateTestbench = true, rs = Spec { symbolBits = 8, primitivePoly = 29, constant = 11 } }
+return Cfg { kind = "rs", moduleName = "hdlgen_rs_demo", dataWidth = 8, signed = false, targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"], generateTestbench = true, rs = Spec { symbolBits = 8, primitivePoly = 29, constant = 11 } }

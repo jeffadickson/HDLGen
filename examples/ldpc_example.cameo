@@ -1,4 +1,4 @@
-// SPIRAL CPA-Structured LDPC Syndrome & Parity-Check Core Cameo config
+// CPA-Structured LDPC Syndrome & Parity-Check Core Cameo config
 record LdpcSpec {
     circulantSize: integer
     shifts: List<List<integer>>
@@ -14,7 +14,7 @@ record GenConfig {
 }
 return GenConfig {
     kind = "ldpc",
-    moduleName = "spiral_ldpc_demo",
+    moduleName = "hdlgen_ldpc_demo",
     dataWidth = 16,
     signed = false,
     targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"],

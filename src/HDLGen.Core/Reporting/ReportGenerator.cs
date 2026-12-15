@@ -19,7 +19,7 @@ public static class ReportGenerator
             McmDesign d => ("Multiplierless Constant Multiplication (Hcub Distance-1 + CSD/CSE)",
                 $"Constants: {d.Graph.TargetConstants.Count} | Nodes: {d.Graph.Nodes.Count} | Adders/Subs: {d.Graph.AdderCount} | Multipliers: 0",
                 RenderMcmDagSvg(d.Graph)),
-            MmcmDesign d => ("Time-Multiplexed MCM (SPIRAL kmult)",
+            MmcmDesign d => ("Time-Multiplexed MCM (shared adder/mux block)",
                 $"Constants: {d.Graph.TargetConstants.Count} | SelBits: {d.SelWidth} | Adders/Subs: {d.Graph.AdderCount} | Multipliers: 0",
                 RenderMcmDagSvg(d.Graph)),
             FirDesign d => ("Multiplierless Transposed Direct Form FIR Filter",
@@ -37,7 +37,7 @@ public static class ReportGenerator
             MedianDesign d => ("Sorting-Network Median Filter",
                 $"Window: {d.Size} | Stages: {d.Stages.Count} | Median Index: {d.MedianIndex}",
                 RenderSortNetworkSvg(d.Size, d.Stages, d.MedianIndex)),
-            PermDesign d => ($"SPIRAL Streaming Permutation ({d.Mode})",
+            PermDesign d => ($"Streaming Permutation ({d.Mode})",
                 $"Size: {d.Size} | Bijection Verified in Dafny",
                 RenderPermSvg(d.Map)),
             FftDesign d => ($"Radix-2 DIT {(d.Inverse ? "IFFT" : "FFT")} Core",
@@ -70,6 +70,21 @@ public static class ReportGenerator
             CompressorDesign d => ("Multi-Operand Balanced Compressor Tree",
                 $"Operands: {d.Operands} | Tree Depth: {d.Layers.Count} | OutWidth: {d.OutWidth}b",
                 RenderCompressorTreeSvg(d)),
+            FftMulDesign d => ("Exact FFT/NTT-Based Large-Integer Multiplier",
+                $"{d.OperandBits}x{d.OperandBits} -> {d.ProductBits}b | N={d.Size} | Limbs={d.Limbs}x{d.LimbBits}b | Modulus q={d.Modulus} | Root={d.Root}",
+                RenderStemPlotSvg($"Convolved Limbs for 0x1234 * 0x5678 (base 2^{d.LimbBits})",
+                    Enumerable.Range(0, d.Size).Select(k =>
+                    {
+                        double sum = 0;
+                        int mask = (1 << d.LimbBits) - 1;
+                        for (int i = 0; i < d.Limbs; i++)
+                        {
+                            int j = k - i;
+                            if (j >= 0 && j < d.Limbs)
+                                sum += ((0x1234 >> (i * d.LimbBits)) & mask) * ((0x5678 >> (j * d.LimbBits)) & mask);
+                        }
+                        return sum;
+                    }).ToArray(), "#34d399")),
             _ => ("Dafny-Verified Hardware Core", $"DataWidth: {design.DataWidth}b", "")
         };
 

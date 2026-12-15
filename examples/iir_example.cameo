@@ -1,4 +1,4 @@
-// SPIRAL Multiplierless Transposed Direct Form II IIR Filter Cameo config
+// Multiplierless Transposed Direct Form II IIR Filter Cameo config
 record IirSpec {
     b: List<integer>
     a: List<integer>
@@ -16,7 +16,7 @@ record GenConfig {
 }
 return GenConfig {
     kind = "iir",
-    moduleName = "spiral_iir_demo",
+    moduleName = "hdlgen_iir_demo",
     dataWidth = 16,
     signed = true,
     targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"],

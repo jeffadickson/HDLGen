@@ -1,0 +1,30 @@
+// Exact FFT/NTT-based large-integer multiplier (Schönhage-Strassen cyclic convolution + carry propagation)
+record Spec {
+    size: integer
+    limbBits: integer
+    modulus: integer
+    root: integer
+}
+record Cfg {
+    kind: string
+    moduleName: string
+    dataWidth: integer
+    signed: boolean
+    targets: List<string>
+    generateTestbench: boolean
+    fftmul: Spec
+}
+return Cfg {
+    kind = "fftmul",
+    moduleName = "hdlgen_fftmul_demo",
+    dataWidth = 16,
+    signed = false,
+    targets = ["verilog", "csharp", "sharphdl", "amaranth", "spinalhdl"],
+    generateTestbench = true,
+    fftmul = Spec {
+        size = 8,
+        limbBits = 4,
+        modulus = 65537,
+        root = 16
+    }
+}

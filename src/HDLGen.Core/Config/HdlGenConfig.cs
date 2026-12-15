@@ -76,6 +76,9 @@ public sealed record HdlGenConfig
 
     [JsonPropertyName("median")]
     public MedianOptions? Median { get; init; }
+
+    [JsonPropertyName("fftmul")]
+    public FftMulOptions? FftMul { get; init; }
 }
 
 public sealed record McmOptions
@@ -173,6 +176,13 @@ public sealed record RsOptions { [JsonPropertyName("symbolBits")] public require
 public sealed record ViterbiOptions { [JsonPropertyName("constraintLength")] public required int ConstraintLength { get; init; } [JsonPropertyName("g0")] public required int G0 { get; init; } [JsonPropertyName("g1")] public required int G1 { get; init; } }
 public sealed record CompressorOptions { [JsonPropertyName("operands")] public required int Operands { get; init; } }
 public sealed record MedianOptions { [JsonPropertyName("size")] public required int Size { get; init; } }
+public sealed record FftMulOptions
+{
+    [JsonPropertyName("size")] public required int Size { get; init; }
+    [JsonPropertyName("limbBits")] public required int LimbBits { get; init; }
+    [JsonPropertyName("modulus")] public required int Modulus { get; init; }
+    [JsonPropertyName("root")] public required int Root { get; init; }
+}
 
 public static class HdlGenConfigLoader
 {
@@ -277,6 +287,10 @@ public static class HdlGenConfigLoader
                 break;
             case "median":
                 if (cfg.Median is null || cfg.Median.Size < 4 || (cfg.Median.Size & (cfg.Median.Size - 1)) != 0) throw new InvalidOperationException("kind='median' requires power-of-2 size >= 4.");
+                break;
+            case "fftmul":
+                if (cfg.FftMul is null || cfg.FftMul.Size < 4 || (cfg.FftMul.Size & (cfg.FftMul.Size - 1)) != 0)
+                    throw new InvalidOperationException("kind='fftmul' requires power-of-2 size >= 4.");
                 break;
             default:
                 throw new InvalidOperationException($"Unsupported generator kind '{cfg.Kind}'.");

@@ -1,10 +1,10 @@
 # HDLGen
 
-A **.NET 11** hardware IP generator powered by **Dafny 4.11** (formally verified synthesis cores compiled to C#, **216 verified, 0 errors**) and **CameoConfig**, implementing **18** parameterized hardware generators across **5** HDL/verification targets (**90 verified combinations**).
+A **.NET 11** hardware IP generator powered by **Dafny 4.11** (formally verified synthesis cores compiled to C#, **245+ verified, 0 errors**) and **CameoConfig**, implementing **19** parameterized hardware generators across **5** HDL/verification targets (**95 verified combinations**).
 
-## Supported Generators (18 Dafny-Verified Cores)
+## Supported Generators (19 Dafny-Verified Cores)
 
-### SPIRAL Hardware Suite (All 7)
+### Core DSP, Transform & Coding Suite
 | Kind | Generator | Verified Dafny Core |
 | :---: | :--- | :--- |
 | `mcm` | Multiplierless Constant Multiplication (CSD/NAF + CSE, 0 `*` ops) | `McmCore.dfy` |
@@ -19,7 +19,7 @@ A **.NET 11** hardware IP generator powered by **Dafny 4.11** (formally verified
 | Kind | Generator | Verified Dafny Core |
 | :---: | :--- | :--- |
 | `mmcm` | Time-Multiplexed MCM (`kmult`-style shared adder/mux block) | `ExtraCores.dfy` (`MmcmCore`) |
-| `perm` | SPIRAL Streaming Permutation (stride / bit-reversal) | `ExtraCores.dfy` (`PermCore`) |
+| `perm` | Streaming Permutation (stride / bit-reversal) | `ExtraCores.dfy` (`PermCore`) |
 | `wht` | Walsh-Hadamard Butterfly Transform (multiplierless) | `ExtraCores.dfy` (`TransformCore`) |
 | `ntt` | Number Theoretic Transform over $\mathbb{Z}_q$ | `ExtraCores.dfy` (`NttCore`) |
 | `cordic` | Pipelined Shift-and-Add CORDIC Rotation Engine | `ExtraCores.dfy` (`CordicCore`) |
@@ -29,6 +29,7 @@ A **.NET 11** hardware IP generator powered by **Dafny 4.11** (formally verified
 | `viterbi` | Rate-1/2 Convolutional / Viterbi Trellis Encoder | `ExtraCores.dfy` (`ViterbiCore`) |
 | `compressor` | Multi-Operand Balanced Adder / Compressor Tree | `ExtraCores.dfy` (`CompressorCore`) |
 | `median` | Sorting-Network Median Filter | `ExtraCores.dfy` (`MedianCore`) |
+| `fftmul` | Exact FFT/NTT-Based Large-Integer Multiplier | `FftMulCore.dfy` |
 
 ## Target Backends (All 5 with Testbenches)
 
