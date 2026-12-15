@@ -159,7 +159,69 @@ module McmCore {
     idx := |nodes|;
   }
 
-  // Synthesizes a positive integer constant using Non-Adjacent Form (CSD) with CSE sharing.
+  // SPIRAL Hcub / RAG-n Optimal Part (A-distance 1):
+  // Try to synthesize target c in a single Add/Sub from any pair (u, v) already in the graph with shift s in [0..16].
+  method TrySynthesizeDistanceOne(nodes: seq<McmNode>, c: int)
+    returns (found: bool, next: seq<McmNode>, idx: nat)
+    requires ValidGraph(nodes)
+    ensures ValidGraph(next)
+    ensures |next| >= |nodes|
+    ensures forall i :: 0 <= i < |nodes| ==> next[i] == nodes[i]
+    ensures found ==> idx < |next| && next[idx].coeff == c
+  {
+    var len := |nodes|;
+    var i: nat := 0;
+    while i < len
+      invariant i <= len
+    {
+      var u := nodes[i].coeff;
+      var sh: nat := 0;
+      while sh <= 16
+        invariant sh <= 17
+      {
+        var shifted := u * (Pow2(sh) as int);
+        var j: nat := 0;
+        while j < len
+          invariant j <= len
+        {
+          var v := nodes[j].coeff;
+          if shifted + v == c {
+            var cur := nodes;
+            var uIdx: nat := i;
+            if sh > 0 {
+              cur, uIdx := AppendNode(cur, Shift(i, sh), shifted);
+            }
+            next, idx := AppendNode(cur, Add(uIdx, j), c);
+            return true, next, idx;
+          }
+          if shifted - v == c {
+            var cur := nodes;
+            var uIdx: nat := i;
+            if sh > 0 {
+              cur, uIdx := AppendNode(cur, Shift(i, sh), shifted);
+            }
+            next, idx := AppendNode(cur, Sub(uIdx, j), c);
+            return true, next, idx;
+          }
+          if v - shifted == c {
+            var cur := nodes;
+            var uIdx: nat := i;
+            if sh > 0 {
+              cur, uIdx := AppendNode(cur, Shift(i, sh), shifted);
+            }
+            next, idx := AppendNode(cur, Sub(j, uIdx), c);
+            return true, next, idx;
+          }
+          j := j + 1;
+        }
+        sh := sh + 1;
+      }
+      i := i + 1;
+    }
+    return false, nodes, 0;
+  }
+
+  // Synthesizes a positive integer constant using SPIRAL Hcub distance-1 sharing + NAF/CSD fallback.
   method SynthesizePositive(nodes: seq<McmNode>, c: nat) returns (next: seq<McmNode>, idx: nat)
     requires ValidGraph(nodes)
     requires c >= 1
@@ -175,6 +237,10 @@ module McmCore {
     }
     if c == 1 {
       return nodes, 0;
+    }
+    var d1Found, d1Nodes, d1Idx := TrySynthesizeDistanceOne(nodes, c as int);
+    if d1Found {
+      return d1Nodes, d1Idx;
     }
     if c % 2 == 0 {
       var sh: nat := 0;

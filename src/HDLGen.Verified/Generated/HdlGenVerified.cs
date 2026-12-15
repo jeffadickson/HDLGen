@@ -1056,6 +1056,70 @@ module McmCore {
     idx := |nodes|;
   }
 
+  method TrySynthesizeDistanceOne(nodes: seq<McmNode>, c: int)
+      returns (found: bool, next: seq<McmNode>, idx: nat)
+    requires ValidGraph(nodes)
+    ensures ValidGraph(next)
+    ensures |next| >= |nodes|
+    ensures forall i: int {:trigger nodes[i]} {:trigger next[i]} :: 0 <= i < |nodes| ==> next[i] == nodes[i]
+    ensures found ==> idx < |next| && next[idx].coeff == c
+    decreases nodes, c
+  {
+    var len := |nodes|;
+    var i: nat := 0;
+    while i < len
+      invariant i <= len
+      decreases len - i
+    {
+      var u := nodes[i].coeff;
+      var sh: nat := 0;
+      while sh <= 16
+        invariant sh <= 17
+        decreases 16 - sh
+      {
+        var shifted := u * Pow2(sh) as int;
+        var j: nat := 0;
+        while j < len
+          invariant j <= len
+          decreases len - j
+        {
+          var v := nodes[j].coeff;
+          if shifted + v == c {
+            var cur := nodes;
+            var uIdx: nat := i;
+            if sh > 0 {
+              cur, uIdx := AppendNode(cur, Shift(i, sh), shifted);
+            }
+            next, idx := AppendNode(cur, Add(uIdx, j), c);
+            return true, next, idx;
+          }
+          if shifted - v == c {
+            var cur := nodes;
+            var uIdx: nat := i;
+            if sh > 0 {
+              cur, uIdx := AppendNode(cur, Shift(i, sh), shifted);
+            }
+            next, idx := AppendNode(cur, Sub(uIdx, j), c);
+            return true, next, idx;
+          }
+          if v - shifted == c {
+            var cur := nodes;
+            var uIdx: nat := i;
+            if sh > 0 {
+              cur, uIdx := AppendNode(cur, Shift(i, sh), shifted);
+            }
+            next, idx := AppendNode(cur, Sub(j, uIdx), c);
+            return true, next, idx;
+          }
+          j := j + 1;
+        }
+        sh := sh + 1;
+      }
+      i := i + 1;
+    }
+    return false, nodes, 0;
+  }
+
   method SynthesizePositive(nodes: seq<McmNode>, c: nat)
       returns (next: seq<McmNode>, idx: nat)
     requires ValidGraph(nodes)
@@ -1072,6 +1136,10 @@ module McmCore {
     }
     if c == 1 {
       return nodes, 0;
+    }
+    var d1Found, d1Nodes, d1Idx := TrySynthesizeDistanceOne(nodes, c as int);
+    if d1Found {
+      return d1Nodes, d1Idx;
     }
     if c % 2 == 0 {
       var sh: nat := 0;
@@ -7475,6 +7543,117 @@ namespace McmCore {
       next = Dafny.Sequence<McmCore._IMcmNode>.Concat(nodes, Dafny.Sequence<McmCore._IMcmNode>.FromElements(_2_n));
       idx = new BigInteger((nodes).Count);
     }
+    public static void TrySynthesizeDistanceOne(Dafny.ISequence<McmCore._IMcmNode> nodes, BigInteger c, out bool found, out Dafny.ISequence<McmCore._IMcmNode> next, out BigInteger idx)
+    {
+      found = false;
+      next = Dafny.Sequence<McmCore._IMcmNode>.Empty;
+      idx = BigInteger.Zero;
+      BigInteger _0_len;
+      _0_len = new BigInteger((nodes).Count);
+      BigInteger _1_i;
+      _1_i = BigInteger.Zero;
+      while ((_1_i) < (_0_len)) {
+        BigInteger _2_u;
+        _2_u = ((nodes).Select(_1_i)).dtor_coeff;
+        BigInteger _3_sh;
+        _3_sh = BigInteger.Zero;
+        while ((_3_sh) <= (new BigInteger(16))) {
+          BigInteger _4_shifted;
+          _4_shifted = (_2_u) * (McmCore.__default.Pow2(_3_sh));
+          BigInteger _5_j;
+          _5_j = BigInteger.Zero;
+          while ((_5_j) < (_0_len)) {
+            BigInteger _6_v;
+            _6_v = ((nodes).Select(_5_j)).dtor_coeff;
+            if (((_4_shifted) + (_6_v)) == (c)) {
+              Dafny.ISequence<McmCore._IMcmNode> _7_cur;
+              _7_cur = nodes;
+              BigInteger _8_uIdx;
+              _8_uIdx = _1_i;
+              if ((_3_sh).Sign == 1) {
+                Dafny.ISequence<McmCore._IMcmNode> _out0;
+                BigInteger _out1;
+                McmCore.__default.AppendNode(_7_cur, McmCore.McmOp.create_Shift(_1_i, _3_sh), _4_shifted, out _out0, out _out1);
+                _7_cur = _out0;
+                _8_uIdx = _out1;
+              }
+              Dafny.ISequence<McmCore._IMcmNode> _out2;
+              BigInteger _out3;
+              McmCore.__default.AppendNode(_7_cur, McmCore.McmOp.create_Add(_8_uIdx, _5_j), c, out _out2, out _out3);
+              next = _out2;
+              idx = _out3;
+              bool _rhs0 = true;
+              Dafny.ISequence<McmCore._IMcmNode> _rhs1 = next;
+              BigInteger _rhs2 = idx;
+              found = _rhs0;
+              next = _rhs1;
+              idx = _rhs2;
+              return ;
+            }
+            if (((_4_shifted) - (_6_v)) == (c)) {
+              Dafny.ISequence<McmCore._IMcmNode> _9_cur;
+              _9_cur = nodes;
+              BigInteger _10_uIdx;
+              _10_uIdx = _1_i;
+              if ((_3_sh).Sign == 1) {
+                Dafny.ISequence<McmCore._IMcmNode> _out4;
+                BigInteger _out5;
+                McmCore.__default.AppendNode(_9_cur, McmCore.McmOp.create_Shift(_1_i, _3_sh), _4_shifted, out _out4, out _out5);
+                _9_cur = _out4;
+                _10_uIdx = _out5;
+              }
+              Dafny.ISequence<McmCore._IMcmNode> _out6;
+              BigInteger _out7;
+              McmCore.__default.AppendNode(_9_cur, McmCore.McmOp.create_Sub(_10_uIdx, _5_j), c, out _out6, out _out7);
+              next = _out6;
+              idx = _out7;
+              bool _rhs3 = true;
+              Dafny.ISequence<McmCore._IMcmNode> _rhs4 = next;
+              BigInteger _rhs5 = idx;
+              found = _rhs3;
+              next = _rhs4;
+              idx = _rhs5;
+              return ;
+            }
+            if (((_6_v) - (_4_shifted)) == (c)) {
+              Dafny.ISequence<McmCore._IMcmNode> _11_cur;
+              _11_cur = nodes;
+              BigInteger _12_uIdx;
+              _12_uIdx = _1_i;
+              if ((_3_sh).Sign == 1) {
+                Dafny.ISequence<McmCore._IMcmNode> _out8;
+                BigInteger _out9;
+                McmCore.__default.AppendNode(_11_cur, McmCore.McmOp.create_Shift(_1_i, _3_sh), _4_shifted, out _out8, out _out9);
+                _11_cur = _out8;
+                _12_uIdx = _out9;
+              }
+              Dafny.ISequence<McmCore._IMcmNode> _out10;
+              BigInteger _out11;
+              McmCore.__default.AppendNode(_11_cur, McmCore.McmOp.create_Sub(_5_j, _12_uIdx), c, out _out10, out _out11);
+              next = _out10;
+              idx = _out11;
+              bool _rhs6 = true;
+              Dafny.ISequence<McmCore._IMcmNode> _rhs7 = next;
+              BigInteger _rhs8 = idx;
+              found = _rhs6;
+              next = _rhs7;
+              idx = _rhs8;
+              return ;
+            }
+            _5_j = (_5_j) + (BigInteger.One);
+          }
+          _3_sh = (_3_sh) + (BigInteger.One);
+        }
+        _1_i = (_1_i) + (BigInteger.One);
+      }
+      bool _rhs9 = false;
+      Dafny.ISequence<McmCore._IMcmNode> _rhs10 = nodes;
+      BigInteger _rhs11 = BigInteger.Zero;
+      found = _rhs9;
+      next = _rhs10;
+      idx = _rhs11;
+      return ;
+    }
     public static void SynthesizePositive(Dafny.ISequence<McmCore._IMcmNode> nodes, BigInteger c, out Dafny.ISequence<McmCore._IMcmNode> next, out BigInteger idx)
     {
       next = Dafny.Sequence<McmCore._IMcmNode>.Empty;
@@ -7500,77 +7679,94 @@ namespace McmCore {
         idx = _rhs3;
         return ;
       }
+      bool _2_d1Found;
+      Dafny.ISequence<McmCore._IMcmNode> _3_d1Nodes;
+      BigInteger _4_d1Idx;
+      bool _out2;
+      Dafny.ISequence<McmCore._IMcmNode> _out3;
+      BigInteger _out4;
+      McmCore.__default.TrySynthesizeDistanceOne(nodes, c, out _out2, out _out3, out _out4);
+      _2_d1Found = _out2;
+      _3_d1Nodes = _out3;
+      _4_d1Idx = _out4;
+      if (_2_d1Found) {
+        Dafny.ISequence<McmCore._IMcmNode> _rhs4 = _3_d1Nodes;
+        BigInteger _rhs5 = _4_d1Idx;
+        next = _rhs4;
+        idx = _rhs5;
+        return ;
+      }
       if ((Dafny.Helpers.EuclideanModulus(c, new BigInteger(2))).Sign == 0) {
-        BigInteger _2_sh;
-        _2_sh = BigInteger.Zero;
-        BigInteger _3_rem;
-        _3_rem = c;
-        while ((Dafny.Helpers.EuclideanModulus(_3_rem, new BigInteger(2))).Sign == 0) {
-          BigInteger _4_halfRem;
-          _4_halfRem = Dafny.Helpers.EuclideanDivision(_3_rem, new BigInteger(2));
-          BigInteger _5_p;
-          _5_p = McmCore.__default.Pow2(_2_sh);
-          _3_rem = _4_halfRem;
-          _2_sh = (_2_sh) + (BigInteger.One);
+        BigInteger _5_sh;
+        _5_sh = BigInteger.Zero;
+        BigInteger _6_rem;
+        _6_rem = c;
+        while ((Dafny.Helpers.EuclideanModulus(_6_rem, new BigInteger(2))).Sign == 0) {
+          BigInteger _7_halfRem;
+          _7_halfRem = Dafny.Helpers.EuclideanDivision(_6_rem, new BigInteger(2));
+          BigInteger _8_p;
+          _8_p = McmCore.__default.Pow2(_5_sh);
+          _6_rem = _7_halfRem;
+          _5_sh = (_5_sh) + (BigInteger.One);
         }
-        Dafny.ISequence<McmCore._IMcmNode> _6_cur;
-        BigInteger _7_baseIdx;
-        Dafny.ISequence<McmCore._IMcmNode> _out2;
-        BigInteger _out3;
-        McmCore.__default.SynthesizePositive(nodes, _3_rem, out _out2, out _out3);
-        _6_cur = _out2;
-        _7_baseIdx = _out3;
-        Dafny.ISequence<McmCore._IMcmNode> _out4;
-        BigInteger _out5;
-        McmCore.__default.AppendNode(_6_cur, McmCore.McmOp.create_Shift(_7_baseIdx, _2_sh), c, out _out4, out _out5);
-        next = _out4;
-        idx = _out5;
+        Dafny.ISequence<McmCore._IMcmNode> _9_cur;
+        BigInteger _10_baseIdx;
+        Dafny.ISequence<McmCore._IMcmNode> _out5;
+        BigInteger _out6;
+        McmCore.__default.SynthesizePositive(nodes, _6_rem, out _out5, out _out6);
+        _9_cur = _out5;
+        _10_baseIdx = _out6;
+        Dafny.ISequence<McmCore._IMcmNode> _out7;
+        BigInteger _out8;
+        McmCore.__default.AppendNode(_9_cur, McmCore.McmOp.create_Shift(_10_baseIdx, _5_sh), c, out _out7, out _out8);
+        next = _out7;
+        idx = _out8;
         return ;
       } else if ((Dafny.Helpers.EuclideanModulus(c, new BigInteger(4))) == (new BigInteger(3))) {
-        BigInteger _8_half;
-        _8_half = Dafny.Helpers.EuclideanDivision((c) + (BigInteger.One), new BigInteger(2));
-        Dafny.ISequence<McmCore._IMcmNode> _9_cur1;
-        BigInteger _10_halfIdx;
-        Dafny.ISequence<McmCore._IMcmNode> _out6;
-        BigInteger _out7;
-        McmCore.__default.SynthesizePositive(nodes, _8_half, out _out6, out _out7);
-        _9_cur1 = _out6;
-        _10_halfIdx = _out7;
-        Dafny.ISequence<McmCore._IMcmNode> _11_cur2;
-        BigInteger _12_shiftedIdx;
-        Dafny.ISequence<McmCore._IMcmNode> _out8;
-        BigInteger _out9;
-        McmCore.__default.AppendNode(_9_cur1, McmCore.McmOp.create_Shift(_10_halfIdx, BigInteger.One), (c) + (BigInteger.One), out _out8, out _out9);
-        _11_cur2 = _out8;
-        _12_shiftedIdx = _out9;
-        Dafny.ISequence<McmCore._IMcmNode> _out10;
-        BigInteger _out11;
-        McmCore.__default.AppendNode(_11_cur2, McmCore.McmOp.create_Sub(_12_shiftedIdx, BigInteger.Zero), c, out _out10, out _out11);
-        next = _out10;
-        idx = _out11;
+        BigInteger _11_half;
+        _11_half = Dafny.Helpers.EuclideanDivision((c) + (BigInteger.One), new BigInteger(2));
+        Dafny.ISequence<McmCore._IMcmNode> _12_cur1;
+        BigInteger _13_halfIdx;
+        Dafny.ISequence<McmCore._IMcmNode> _out9;
+        BigInteger _out10;
+        McmCore.__default.SynthesizePositive(nodes, _11_half, out _out9, out _out10);
+        _12_cur1 = _out9;
+        _13_halfIdx = _out10;
+        Dafny.ISequence<McmCore._IMcmNode> _14_cur2;
+        BigInteger _15_shiftedIdx;
+        Dafny.ISequence<McmCore._IMcmNode> _out11;
+        BigInteger _out12;
+        McmCore.__default.AppendNode(_12_cur1, McmCore.McmOp.create_Shift(_13_halfIdx, BigInteger.One), (c) + (BigInteger.One), out _out11, out _out12);
+        _14_cur2 = _out11;
+        _15_shiftedIdx = _out12;
+        Dafny.ISequence<McmCore._IMcmNode> _out13;
+        BigInteger _out14;
+        McmCore.__default.AppendNode(_14_cur2, McmCore.McmOp.create_Sub(_15_shiftedIdx, BigInteger.Zero), c, out _out13, out _out14);
+        next = _out13;
+        idx = _out14;
         return ;
       } else {
-        BigInteger _13_half;
-        _13_half = Dafny.Helpers.EuclideanDivision((c) - (BigInteger.One), new BigInteger(2));
-        Dafny.ISequence<McmCore._IMcmNode> _14_cur1;
-        BigInteger _15_halfIdx;
-        Dafny.ISequence<McmCore._IMcmNode> _out12;
-        BigInteger _out13;
-        McmCore.__default.SynthesizePositive(nodes, _13_half, out _out12, out _out13);
-        _14_cur1 = _out12;
-        _15_halfIdx = _out13;
-        Dafny.ISequence<McmCore._IMcmNode> _16_cur2;
-        BigInteger _17_shiftedIdx;
-        Dafny.ISequence<McmCore._IMcmNode> _out14;
-        BigInteger _out15;
-        McmCore.__default.AppendNode(_14_cur1, McmCore.McmOp.create_Shift(_15_halfIdx, BigInteger.One), (c) - (BigInteger.One), out _out14, out _out15);
-        _16_cur2 = _out14;
-        _17_shiftedIdx = _out15;
-        Dafny.ISequence<McmCore._IMcmNode> _out16;
-        BigInteger _out17;
-        McmCore.__default.AppendNode(_16_cur2, McmCore.McmOp.create_Add(_17_shiftedIdx, BigInteger.Zero), c, out _out16, out _out17);
-        next = _out16;
-        idx = _out17;
+        BigInteger _16_half;
+        _16_half = Dafny.Helpers.EuclideanDivision((c) - (BigInteger.One), new BigInteger(2));
+        Dafny.ISequence<McmCore._IMcmNode> _17_cur1;
+        BigInteger _18_halfIdx;
+        Dafny.ISequence<McmCore._IMcmNode> _out15;
+        BigInteger _out16;
+        McmCore.__default.SynthesizePositive(nodes, _16_half, out _out15, out _out16);
+        _17_cur1 = _out15;
+        _18_halfIdx = _out16;
+        Dafny.ISequence<McmCore._IMcmNode> _19_cur2;
+        BigInteger _20_shiftedIdx;
+        Dafny.ISequence<McmCore._IMcmNode> _out17;
+        BigInteger _out18;
+        McmCore.__default.AppendNode(_17_cur1, McmCore.McmOp.create_Shift(_18_halfIdx, BigInteger.One), (c) - (BigInteger.One), out _out17, out _out18);
+        _19_cur2 = _out17;
+        _20_shiftedIdx = _out18;
+        Dafny.ISequence<McmCore._IMcmNode> _out19;
+        BigInteger _out20;
+        McmCore.__default.AppendNode(_19_cur2, McmCore.McmOp.create_Add(_20_shiftedIdx, BigInteger.Zero), c, out _out19, out _out20);
+        next = _out19;
+        idx = _out20;
         return ;
       }
     }

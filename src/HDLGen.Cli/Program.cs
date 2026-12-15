@@ -1,6 +1,7 @@
 using HDLGen.Core.Backends;
 using HDLGen.Core.Config;
 using HDLGen.Core.Ir;
+using HDLGen.Core.Reporting;
 
 if (args.Length == 0 || args.Contains("--help") || args.Contains("-h"))
 {
@@ -13,6 +14,7 @@ string? schemaPath = null;
 string outDir = Path.Combine(Directory.GetCurrentDirectory(), "generated");
 string[]? overrideTargets = null;
 string? stbPath = null;
+bool emitReport = true;
 var cameoOptions = new List<string>();
 
 for (int i = 0; i < args.Length; i++)
@@ -31,6 +33,9 @@ for (int i = 0; i < args.Length; i++)
             break;
         case "--sharptestbench":
             stbPath = RequireArg(args, ref i, "--sharptestbench");
+            break;
+        case "--no-report":
+            emitReport = false;
             break;
         case "--with" or "--override" or "--policy":
             cameoOptions.Add(args[i]);
@@ -65,6 +70,13 @@ try
         Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
         File.WriteAllText(fullPath, file.Content);
         Console.WriteLine($"  wrote {fullPath}");
+    }
+
+    if (emitReport)
+    {
+        string reportPath = Path.Combine(outDir, $"{config.ModuleName}_report.html");
+        File.WriteAllText(reportPath, ReportGenerator.GenerateHtml(design));
+        Console.WriteLine($"  wrote {reportPath}");
     }
 
     Console.WriteLine($"Generated {generated.Count} file(s) for '{config.ModuleName}' (kind={config.Kind}) using Dafny-verified synthesis.");

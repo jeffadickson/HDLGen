@@ -1,0 +1,56 @@
+file_format_version = "1.0"
+dafny_version = "4.11.0.0"
+[options_by_module.McmCore]
+legacy-module-names = false
+rust-sync = false
+[options_by_module.FilterCore]
+legacy-module-names = false
+rust-sync = false
+[options_by_module.SortCore]
+legacy-module-names = false
+rust-sync = false
+[options_by_module.FftCore]
+legacy-module-names = false
+rust-sync = false
+[options_by_module.LdpcCore]
+legacy-module-names = false
+rust-sync = false
+[options_by_module.OfdmCore]
+legacy-module-names = false
+rust-sync = false
+[options_by_module.MmcmCore]
+legacy-module-names = false
+rust-sync = false
+[options_by_module.PermCore]
+legacy-module-names = false
+rust-sync = false
+[options_by_module.TransformCore]
+legacy-module-names = false
+rust-sync = false
+[options_by_module.NttCore]
+legacy-module-names = false
+rust-sync = false
+[options_by_module.CordicCore]
+legacy-module-names = false
+rust-sync = false
+[options_by_module.CicCore]
+legacy-module-names = false
+rust-sync = false
+[options_by_module.CrcCore]
+legacy-module-names = false
+rust-sync = false
+[options_by_module.RsCore]
+legacy-module-names = false
+rust-sync = false
+[options_by_module.ViterbiCore]
+legacy-module-names = false
+rust-sync = false
+[options_by_module.CompressorCore]
+legacy-module-names = false
+rust-sync = false
+[options_by_module.MedianCore]
+legacy-module-names = false
+rust-sync = false
+[options_by_module.HdlGenVerified]
+legacy-module-names = false
+rust-sync = false

@@ -2,6 +2,7 @@ using System.Diagnostics;
 using HDLGen.Core.Backends;
 using HDLGen.Core.Config;
 using HDLGen.Core.Ir;
+using HDLGen.Core.Reporting;
 using Xunit;
 
 namespace HDLGen.Tests;
@@ -87,6 +88,12 @@ public sealed class EndToEndGeneratorTests
         Assert.True(new FileInfo(Path.Combine(outDir, "amaranth", $"test_{moduleName}.py")).Length > 100);
         Assert.True(new FileInfo(Path.Combine(outDir, "spinalhdl", $"{moduleName}.scala")).Length > 100);
         Assert.True(new FileInfo(Path.Combine(outDir, "spinalhdl", $"{moduleName}Sim.scala")).Length > 100);
+
+        // 6. Interactive HTML/SVG Report Dashboard
+        string html = ReportGenerator.GenerateHtml(design);
+        Assert.Contains("<svg", html);
+        Assert.Contains(moduleName, html);
+        File.WriteAllText(Path.Combine(outDir, $"{moduleName}_report.html"), html);
     }
 
     [Fact]
